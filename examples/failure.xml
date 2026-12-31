@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="synthetic" tests="2" errors="0" failures="1" skipped="0">
+    <testcase classname="tests.test_refund" name="test_full_refund"><failure message="fixture: boundary rejected"/></testcase>
+    <testcase classname="tests.test_refund" name="test_zero_is_rejected"/>
+  </testsuite>
+</testsuites>

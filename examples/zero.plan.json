@@ -1,0 +1,13 @@
+{
+  "title": "只核实零元退款",
+  "command": "python -B -m pytest tests/test_refund.py::test_zero_is_rejected --junitxml=../zero.xml",
+  "tests": ["tests.test_refund::test_zero_is_rejected"],
+  "inputs": ["src", "tests", "settings.json"],
+  "context": {
+    "project": "payments",
+    "variant": "release",
+    "runtime": "Python 3.12",
+    "external": "offline fixtures"
+  },
+  "unknown": []
+}

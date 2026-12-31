@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>验在哪 · RunTrail</title>
+<style>:root {
+  font: 15px/1.56 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  color: #17253b; background: #f5f7fb; --quiet: #54647a; --edge: #dce2ec; --blue:#204dbd;
+  --blueTint: #eef3ff; --ink: #152339; --good:#096748; --warn:#9c480f; --dim:#556274;
+  font-variant-numeric: tabular-nums; color-scheme:light;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul{margin:0}
+body{min-width:300px;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button,a,textarea{touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:white;border:1px solid var(--edge);border-radius:9px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;font-weight:560;transition:background .16s,border-color .16s}
+button:hover{background:#f0f4fb;border-color:#bcc9db}
+button:active{background:#e5edfc}
+:focus-visible{outline:3px solid #557cde;outline-offset:3px}
+button svg,.symbol{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button svg{pointer-events:none}
+a{color:var(--blue)}
+code,pre,.digest{font:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",monospace;font-variant-ligatures:none;overflow-wrap:anywhere}
+pre{padding:14px 15px;white-space:pre-wrap;user-select:all;background:#f2f5fa;border-radius:9px}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+.mast{background:#fff;border-bottom:1px solid var(--edge)}
+.mast .wrap,.brand,.actions,#switches,.group,.item,.status,.row,.split,.folder,.meta,.dhead,footer,.info,.seg{display:flex;align-items:center}
+.mast .wrap{gap:14px;min-height:72px;justify-content:space-between}
+.brand{gap:11px;color:var(--ink);font-size:21px;letter-spacing:-.04em;font-weight:750;text-decoration:none}
+.brand small{color:var(--quiet);font-size:14px;font-weight:500;letter-spacing:.08em;border-left:1px solid var(--edge);padding-left:12px;margin-left:3px}
+.actions{gap:10px}
+button.soft,.link{background:transparent;border-color:transparent;color:var(--quiet);padding:7px 9px}
+button.soft:hover,.link:hover{background:#eaf0fc}
+.link{color:var(--blue);min-height:34px;font-size:13px}
+button.primary{background:#2454d5;color:white;border-color:#2454d5}
+button.primary:hover{background:#1945bf}
+button.primary:active{background:#133994}
+#switches{gap:13px;margin:28px 0 19px;min-height:38px}
+.meta{font-size:12.5px;color:var(--quiet);gap:7px}
+.meta svg{width:16px;height:16px}
+.seg{background:#e5eaf2;border-radius:10px;padding:3px;gap:2px}
+.seg button{font-size:13px;min-height:32px;padding:5px 14px;background:none;white-space:nowrap;color:#42536e;border:0;border-radius:7px}
+.seg button:hover{background:#ffffff88}
+.seg button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 3px #13285417;font-weight:650}
+.time{margin-left:auto}
+#result{margin-bottom:25px;outline:none}
+h1{font-size:clamp(27px,2.8vw,38px);line-height:1.29;letter-spacing:-.026em;font-weight:670;text-wrap:pretty}
+h1 strong{color:var(--blue);font-weight:730}
+#result p{color:var(--quiet);margin-top:10px;font-size:15px;max-width:78ch}
+#result code{color:var(--ink);background:#e5ebf6;padding:2px 5px;border-radius:4px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,338px);gap:22px;align-items:start}
+#work,#review{border:1px solid var(--edge);border-radius:16px;background:#fff;min-width:0;box-shadow:0 2px 5px #23345303}
+.pad,#review{padding:22px 24px}
+.pad+.pad{border-top:1px solid var(--edge)}
+.row,.split,.dhead,footer{justify-content:space-between;gap:12px}
+h2{font-size:17px;font-weight:680;line-height:1.5;letter-spacing:-.01em}
+h3{font-size:15px;line-height:1.5}
+.group{gap:14px;min-width:0}
+.stamp{background:#eef3ff;display:grid;place-items:center;width:43px;height:45px;border-radius:11px;color:var(--blue);flex:none}
+.stamp svg{width:24px;height:24px}
+.byline{color:var(--quiet);font-size:13px;margin-top:4px;line-height:1.55}
+.subline{font-size:13px;line-height:1.55;color:var(--quiet)}
+.inline{color:var(--good);font-weight:580}
+.basis{background:#fafbfd;border-radius:16px 16px 0 0}
+.basis button{flex:none}
+.folders{margin-top:12px}
+.folder{gap:12px;padding:15px 0;border-bottom:1px solid #e8ecf2}
+.folder:first-child{padding-top:6px}
+.folder:last-child{padding-bottom:2px;border:0}
+.fname{display:grid;grid-template-columns:25px 1fr;align-items:center;gap:8px;min-width:127px;flex-basis:30%;font-size:15px;font-weight:600}
+.fname svg{width:24px;height:24px;stroke:#667890;fill:#f0f3f9;stroke-width:1.45}
+.fname small{font-size:12px;font-weight:460;color:var(--quiet);display:block;margin-top:1px}
+.folder .statusInfo{flex:1}
+.status{gap:6px;font-size:14px;font-weight:640}
+.status svg{width:17px;height:17px;stroke-width:2}
+.match{color:var(--good)}
+.different{color:var(--warn)}
+.unknown{color:var(--dim)}
+.folder button{flex:none}
+.fileRows{margin-top:14px;display:grid;gap:8px}
+.file{display:grid;grid-template-columns:minmax(110px,1.28fr) repeat(2,1fr);text-align:left;justify-items:start;gap:9px;font-size:13px;align-items:center}
+button.file{width:100%;min-height:0;border:1px solid #e5e9f2;font-weight:450;padding:11px 12px;line-height:1.5}
+button.file:hover{background:#f5f8ff;border-color:#abbceb}
+.file code{font-size:13px}
+.file .digest{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.digest svg{width:15px;height:15px}
+.path{color:#283b55;font-weight:500}
+.file.title{padding-inline:12px;color:var(--quiet);font-size:12px}
+.fileRows .warnrow{background:#fff9f2;border-color:#f2dfc9}
+.explain{padding:13px 15px;color:#5a4d40;background:#fdf7ee;border:1px solid #f3e4ce;border-radius:9px;font-size:14px}
+.fix{background:#f1f5ff;color:#344f86;border:1px solid #dbe4fa}
+.explain+.explain{margin-top:10px}
+#review>h2{margin-bottom:5px}
+#review .options{display:grid;gap:8px;margin:18px 0}
+.option{display:flex;align-items:center;gap:11px;min-height:57px;border:1px solid var(--edge);padding:10px 13px;border-radius:10px;cursor:pointer}
+.option:hover{background:#f6f9ff}
+.option:has(:checked){background:var(--blueTint);border-color:#517ae2;box-shadow:inset 0 0 0 1px #517ae2}
+.option:has(:focus-visible){outline:3px solid #557cde;outline-offset:2px}
+.option input{appearance:auto;accent-color:var(--blue);width:17px;height:17px;flex:none;margin:0}
+.option b{display:block;font-size:14px;font-weight:600}
+.option small{font-size:12.5px;display:block}
+.choiceHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#review textarea{display:block;font:14px/1.55 inherit;line-height:1.55;font-size:14px;margin:7px 0 0;padding:10px 12px;resize:vertical;width:100%;border:1px solid #cdd6e3;border-radius:9px;min-height:78px}
+#review label.meta{font-weight:580;color:var(--ink);font-size:14px;display:flex;justify-content:space-between}
+#review .primary{width:100%;margin-top:18px;min-height:45px}
+#review .export{width:100%;margin-top:9px;min-height:42px}
+#review .footnote{font-size:12px;margin-top:12px;color:var(--quiet)}
+#review .footnote:empty{display:none}
+#feedback{outline:0}
+#next{margin:12px 0 16px;font-size:13px;color:var(--quiet);min-height:40px}
+#next.alert{color:var(--warn)}
+#noteCount{font-weight:410;color:var(--quiet);font-size:12px}
+footer{padding:18px 0 30px;color:var(--quiet);font-size:12px;align-items:start}
+footer span:first-child{max-width:84ch}
+#problem{padding:12px 16px;background:#fff3eb;border:1px solid #f0dbbf;color:#8a3924;border-radius:10px;margin-bottom:20px}
+dialog{max-width:min(650px,94vw);width:100%;max-height:88dvh;overflow:auto;color:var(--ink);background:#fff;border:none;box-shadow:0 18px 64px #1928413b;border-radius:18px;padding:0}
+dialog::backdrop{background:#16294260}
+.dhead{position:sticky;top:0;background:#fff;padding:16px 24px;border-bottom:1px solid var(--edge);z-index:2}
+.dhead h2{font-size:18px}
+#close{width:37px;min-height:36px;padding:0;font-size:21px}
+#content{padding:6px 25px 24px}
+#content h3{margin-top:20px;margin-bottom:8px}
+#content p,#content li{font-size:14px;margin-block:8px;line-height:1.7;color:#3e5067}
+#content code{color:#1c355e}
+#content ul{padding-left:20px}
+.fact{border-top:1px solid #e4e9f2;display:grid;grid-template-columns:minmax(92px,26%) 1fr;gap:12px;padding:10px 0;align-items:start;font-size:14px}
+.fact>span:first-child{color:var(--quiet)}
+.fact code{user-select:all}
+@media(max-width:960px){
+ .board{grid-template-columns:minmax(0,1fr) 285px;gap:16px}
+ .pad,#review{padding:18px}
+ .fname{min-width:100px}
+ .time{margin-left:0}
+ #switches{flex-wrap:wrap}
+ .folder{gap:7px}
+ .folder .link{padding-inline:2px}
+ .group{gap:9px}
+ .fileRows .digest{font-size:12px}
+}
+@media(max-width:800px){
+ .board{grid-template-columns:minmax(0,1fr);gap:15px}
+ .mast .wrap{min-height:64px;gap:4px}
+ .brand small{display:none}
+ .wrap{width:92%}
+ .stamp{width:36px;height:39px}
+ #switches{gap:10px;margin-block:20px 15px}
+ .time{flex-basis:100%;font-size:12px}
+ #review .options{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+ #review textarea{font-size:16px}
+}
+@media(max-width:585px){
+ .brand{font-size:17px;gap:6px}
+ .brand svg{width:30px;height:30px}
+ .actions{gap:3px}
+ .actions button{padding:8px;font-size:13px}
+ .hideMobile{display:none}
+ #switches .seg{max-width:100%;flex-wrap:wrap;gap:1px}
+ .seg button{font-size:12px;padding:5px 9px;min-height:36px}
+ #switches>span:first-child{display:none}
+ #result{margin-bottom:18px}
+ #result p{font-size:14px}
+ h1{font-size:26px}
+ h2{font-size:16px}
+ .folder{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding-block:12px}
+ .folder .statusInfo{grid-row:2;grid-column:1/-1}
+ .folder>.link{grid-area:1/2/2/3}
+ .fname{grid-template-columns:20px 1fr;gap:7px}
+ .fname small{display:inline;margin-left:9px}
+ .folder .status{font-size:13px}
+ .fname svg{width:20px;height:20px}
+ .basis .stamp{display:none}
+ .basis{align-items:flex-start}
+ .row{gap:7px}
+ .file{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .file.title{display:none}
+ .file .path{grid-column:1/-1}
+ .file .digest{font-size:12px}
+ .file .digest svg{display:none}
+ .file .digest:before{content:attr(data-short);font-family:inherit}
+ .pad,#review{padding:16px}
+ .fact{grid-template-columns:1fr;gap:3px}
+ .fact>span:first-child{font-size:12px}
+ .dhead,#content{padding-inline:18px}
+ footer{display:block}
+ footer span{display:block}
+ .group{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="#result" aria-label="RunTrail">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2454d5"/><path d="M9 25h4c3 0 4-2 4-4V13c0-2 1-3 3-3h2M9 11h2c4 0 6 4 6 8M21 21l3 3 5-7" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="11" r="2.4" fill="#fff"/><circle cx="9" cy="25" r="2.4" fill="#fff"/></svg>
+    <span>RunTrail</span><small id="brandText">验在哪</small>
+  </a>
+  <div class="actions" id="top"></div>
+</div></header>
+<main class="wrap">
+  <section id="switches" aria-label="Records"></section>
+  <div id="problem" role="alert" hidden></div>
+  <section id="result" tabindex="-1" aria-live="polite"></section>
+  <div class="board">
+    <section id="work"></section>
+    <aside id="review"></aside>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<input id="pick" type="file" accept=".json,application/json" hidden>
+<dialog id="dialog" aria-labelledby="dt"><div class="dhead"><h2 id="dt"></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div></dialog>
+<noscript>Enable JavaScript to read this offline snapshot, or use the RunTrail open command.</noscript>
+<script type="application/json" id="data">{"actions":{"choose_after_review":["多处相符。先核对原报告，再由接手人决定打开哪份。","Several matches. Review the original report and choose a folder."],"complete_evidence":["补齐缺失的条件和文件，再做判断。","Resolve missing conditions or files first."],"inspect_failures":["查看原报告里的失败用例和错误。","Inspect the failed cases in the original report."],"inspect_report":["先看原报告，只沿用记录列出的用例和条件。","Inspect the original report. Only the named cases and conditions match."],"recover_receipt":["找回测试时的记录。找不到就重新留证并运行目标用例。","Recover the receipt or capture a new run."],"recover_report":["补回原报告后重新核对。找不到就重新测。","Recover the original XML and check again, or rerun."],"rerun_requested_tests":["核对差异。在要继续的目录按今天的范围重新测试。","Inspect the differences. Rerun today's scope in the intended folder."],"review_requests":["逐份核实今天要求的用例。","Review each folder's requested cases."]},"capture":["运行前请检查 inputs 是否包含测试实际读取的配置。若漏列，请更新计划并重新 begin。未核实的条件写进 unknown。","Before testing, include configuration the tests read in inputs. If anything is missing, update the plan and begin again. List unverified conditions in unknown."],"caseLabels":{"absent":["原报告未收录","Absent from XML"],"failed":["当时失败","Failed in XML"],"otherFailures":["本次范围外的失败","Failures outside this request"],"passed":["当时通过","Passed in XML"],"skipped":["当时跳过","Skipped in XML"],"unknown":["原报告结果不明","Unclear outcome in XML"]},"messages":{"case_list":["报告用例与当时计划不符","Cases differ from the original test plan."],"changed_during_run":["测试前后文件有变，无法锁定测试版本","Files changed between the two captures."],"clock":["记录时间先后异常","Invalid capture order."],"command":["测试命令不同","Test command changed."],"context":["运行条件不同","Runtime conditions differ."],"context_gap":["运行条件有缺项","A condition is missing on one side."],"current_unknown":["今天有未核实的运行条件","Unresolved current conditions."],"empty_report":["报告里没有用例","No cases in report."],"files":["文件内容或名单不同","File contents or names changed."],"folder_missing":["目录不存在或不可用","Folder unavailable."],"input_scope":["要检查的文件范围已变","Input scope changed."],"missing_inputs":["指定文件缺失或目录为空","Declared input missing or empty."],"missing_plan":["缺少今天的测试范围与条件","Provide today's plan."],"missing_receipt":["没有测试时记录，聊天不能证明跑过","No receipt. A chat message is not evidence of a run."],"missing_report":["缺原始 JUnit 报告，需核对原件","Supply the original JUnit XML."],"nonzero_exit":["测试进程返回非零状态","Nonzero exit status."],"not_all_passed":["有失败、跳过或无法确认的用例","A case failed, was skipped or is unverified."],"not_scanned":["未读取当前文件","Current files not scanned."],"report_metadata":["报告与用例记录矛盾","Report and recorded cases disagree."],"same_folder":["同一目录被选了两次","Two labels point to the same directory."],"scope":["请求的测试用例不同","Requested test cases changed."],"suite_warning":["测试套件有异常计数或未通过项","Suite warnings or inconsistent totals."],"unresolved_conditions":["当时有未核实的运行条件","Unresolved original conditions."],"unsafe_or_unreadable":["不能完整读取，检查链接、权限与范围","Incomplete scan. Check links, permissions and limits."],"wrong_report":["报告内容与当时记录不同","Report bytes differ from the recorded file."]},"records":[{"format":"runtrail/review-1","payload":"{\"assessment\":{\"action\":\"inspect_report\",\"byFolder\":[{\"action\":\"rerun_requested_tests\",\"label\":\"A\",\"next\":[\"不能沿用原结果。请核对差异和运行条件，再按今天的要求重跑。\",\"Do not carry over the result. Verify changes and conditions before rerunning today's scope.\"]},{\"action\":\"inspect_report\",\"label\":\"B\",\"next\":[\"仅在所列用例和条件内参考原报告。\",\"Use the report only for the listed cases and conditions.\"]}],\"during\":[],\"expectedReport\":{\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\"},\"failedTests\":[],\"matching\":[\"B\"],\"overview\":[\"仅 B 可参考原报告。先核对报告中的用例和条件。\",\"Only B can reference the report. Check its cases and conditions.\"],\"rerunOptions\":[],\"rerunTarget\":null,\"rows\":[{\"addedTests\":[],\"caseHistory\":{\"absent\":[],\"failed\":[],\"otherFailures\":[],\"passed\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"skipped\":[],\"unknown\":[]},\"changes\":[{\"file\":\"src/refund.py\",\"kind\":\"changed\",\"new\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"old\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\"}],\"contextDiff\":[],\"droppedTests\":[],\"errors\":[\"files\"],\"fileMatch\":false,\"folder\":\"payments\",\"gaps\":[],\"label\":\"A\",\"requestedTests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"different\"},{\"addedTests\":[],\"caseHistory\":{\"absent\":[],\"failed\":[],\"otherFailures\":[],\"passed\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"skipped\":[],\"unknown\":[]},\"changes\":[],\"contextDiff\":[],\"droppedTests\":[],\"errors\":[],\"fileMatch\":true,\"folder\":\"payments\",\"gaps\":[],\"label\":\"B\",\"requestedTests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"match\"}],\"runGaps\":[],\"runIssues\":[],\"scopeNotice\":[\"运行条件由操作者填写。请核实输入清单外的配置和外部状态。\",\"Conditions are operator-supplied. Verify configuration outside inputs and any external state.\"],\"toConfirm\":{},\"verifiedReport\":{\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\"}},\"basis\":{\"checkedAt\":\"2026-01-11T08:10:00.000000Z\",\"checkedReport\":{\"bytes\":303,\"cases\":{\"tests.test_refund::test_full_refund\":\"passed\",\"tests.test_refund::test_zero_is_rejected\":\"passed\"},\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\",\"warnings\":[]},\"folders\":[{\"label\":\"A\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"debug\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 两个边界用例\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}},{\"label\":\"B\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"debug\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 两个边界用例\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}}],\"record\":{\"data\":{\"after\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"before\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"exit\":0,\"finished\":\"2026-01-10T10:50:31.000000Z\",\"id\":\"0000000000000001\",\"missing\":[],\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"debug\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 两个边界用例\",\"unknown\":[]},\"report\":{\"bytes\":303,\"cases\":{\"tests.test_refund::test_full_refund\":\"passed\",\"tests.test_refund::test_zero_is_rejected\":\"passed\"},\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\",\"warnings\":[]},\"started\":\"2026-01-10T10:50:00.000000Z\",\"synthetic\":true},\"format\":\"runtrail/receipt-1\",\"sha256\":\"99d992ef75d157dc0503c8c4d7b3dcdf54a71019c6a82e3457507265d3372eb6\"}},\"demo\":true,\"version\":\"1.0.2\"}","review":{"note":"","selected":null},"sha256":"cbd14455eb666ceab9ae455c38925f946b75faedb4a5c0c4d53019f136043824"},{"format":"runtrail/review-1","payload":"{\"assessment\":{\"action\":\"rerun_requested_tests\",\"byFolder\":[{\"action\":\"rerun_requested_tests\",\"label\":\"A\",\"next\":[\"refund.xml 未收录 tests.test_capture::test_small_charge。核对用例名和筛选条件，补测后查新 XML 是否实际执行。\",\"refund.xml does not list tests.test_capture::test_small_charge. Check case IDs and filters. Verify that the new report includes actual runs of these cases.\"]},{\"action\":\"rerun_requested_tests\",\"label\":\"B\",\"next\":[\"refund.xml 未收录 tests.test_capture::test_small_charge。核对用例名和筛选条件，补测后查新 XML 是否实际执行。\",\"refund.xml does not list tests.test_capture::test_small_charge. Check case IDs and filters. Verify that the new report includes actual runs of these cases.\"]}],\"during\":[],\"expectedReport\":{\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\"},\"failedTests\":[],\"matching\":[],\"overview\":[\"refund.xml 未收录 tests.test_capture::test_small_charge。核对用例名和筛选条件，补测后查新 XML 是否实际执行。B 保留了当时的文件。核实条件后优先在 B 重跑。\",\"refund.xml does not list tests.test_capture::test_small_charge. Check case IDs and filters. Verify that the new report includes actual runs of these cases. Files match in B. Confirm conditions, then rerun there.\"],\"rerunOptions\":[\"B\"],\"rerunTarget\":\"B\",\"rows\":[{\"addedTests\":[\"tests.test_capture::test_small_charge\"],\"caseHistory\":{\"absent\":[\"tests.test_capture::test_small_charge\"],\"failed\":[],\"otherFailures\":[],\"passed\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"skipped\":[],\"unknown\":[]},\"changes\":[{\"file\":\"src/refund.py\",\"kind\":\"changed\",\"new\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"old\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\"}],\"contextDiff\":[{\"name\":\"variant\",\"now\":\"release\",\"was\":\"debug\"}],\"droppedTests\":[],\"errors\":[\"command\",\"scope\",\"context\",\"files\"],\"fileMatch\":false,\"folder\":\"payments\",\"gaps\":[],\"label\":\"A\",\"requestedTests\":[\"tests.test_capture::test_small_charge\",\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"different\"},{\"addedTests\":[\"tests.test_capture::test_small_charge\"],\"caseHistory\":{\"absent\":[\"tests.test_capture::test_small_charge\"],\"failed\":[],\"otherFailures\":[],\"passed\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"skipped\":[],\"unknown\":[]},\"changes\":[],\"contextDiff\":[{\"name\":\"variant\",\"now\":\"release\",\"was\":\"debug\"}],\"droppedTests\":[],\"errors\":[\"command\",\"scope\",\"context\"],\"fileMatch\":true,\"folder\":\"payments\",\"gaps\":[],\"label\":\"B\",\"requestedTests\":[\"tests.test_capture::test_small_charge\",\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"different\"}],\"runGaps\":[],\"runIssues\":[],\"scopeNotice\":[\"运行条件由操作者填写。请核实输入清单外的配置和外部状态。\",\"Conditions are operator-supplied. Verify configuration outside inputs and any external state.\"],\"toConfirm\":{},\"verifiedReport\":{\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\"}},\"basis\":{\"checkedAt\":\"2026-01-11T08:10:00.000000Z\",\"checkedReport\":{\"bytes\":303,\"cases\":{\"tests.test_refund::test_full_refund\":\"passed\",\"tests.test_refund::test_zero_is_rejected\":\"passed\"},\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\",\"warnings\":[]},\"folders\":[{\"label\":\"A\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests --junitxml=../payments.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"release\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_capture::test_small_charge\",\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"支付全套 · 发布版\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}},{\"label\":\"B\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests --junitxml=../payments.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"release\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_capture::test_small_charge\",\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"支付全套 · 发布版\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}}],\"record\":{\"data\":{\"after\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"before\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"exit\":0,\"finished\":\"2026-01-10T10:50:31.000000Z\",\"id\":\"0000000000000001\",\"missing\":[],\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"debug\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 两个边界用例\",\"unknown\":[]},\"report\":{\"bytes\":303,\"cases\":{\"tests.test_refund::test_full_refund\":\"passed\",\"tests.test_refund::test_zero_is_rejected\":\"passed\"},\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\",\"warnings\":[]},\"started\":\"2026-01-10T10:50:00.000000Z\",\"synthetic\":true},\"format\":\"runtrail/receipt-1\",\"sha256\":\"99d992ef75d157dc0503c8c4d7b3dcdf54a71019c6a82e3457507265d3372eb6\"}},\"demo\":true,\"version\":\"1.0.2\"}","review":{"note":"","selected":null},"sha256":"377bd39266fe29ce7642621fd620d1c8c09dd9540ac7772ba0f7b2e58a7c2423"},{"format":"runtrail/review-1","payload":"{\"assessment\":{\"action\":\"recover_report\",\"byFolder\":[{\"action\":\"recover_report\",\"label\":\"A\",\"next\":[\"先找回 refund.xml · SHA-256 049b68f93cd8…，核对完整指纹后再查。原件不可得或不可信时再重测。\",\"Find refund.xml · SHA-256 049b68f93cd8… first. Verify the full hash and check again. Rerun if missing or untrusted.\"]},{\"action\":\"recover_report\",\"label\":\"B\",\"next\":[\"先找回 refund.xml · SHA-256 049b68f93cd8…，核对完整指纹后再查。原件不可得或不可信时再重测。\",\"Find refund.xml · SHA-256 049b68f93cd8… first. Verify the full hash and check again. Rerun if missing or untrusted.\"]}],\"during\":[],\"expectedReport\":{\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\"},\"failedTests\":[],\"matching\":[],\"overview\":[\"先找回 refund.xml · SHA-256 049b68f93cd8…，核对完整指纹后再查。原件不可得或不可信时再重测。\",\"Find refund.xml · SHA-256 049b68f93cd8… first. Verify the full hash and check again. Rerun if missing or untrusted.\"],\"rerunOptions\":[],\"rerunTarget\":null,\"rows\":[{\"addedTests\":[],\"caseHistory\":null,\"changes\":[{\"file\":\"src/refund.py\",\"kind\":\"changed\",\"new\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"old\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\"}],\"contextDiff\":[],\"droppedTests\":[],\"errors\":[\"files\"],\"fileMatch\":false,\"folder\":\"payments\",\"gaps\":[\"missing_report\"],\"label\":\"A\",\"requestedTests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"different\"},{\"addedTests\":[],\"caseHistory\":null,\"changes\":[],\"contextDiff\":[],\"droppedTests\":[],\"errors\":[],\"fileMatch\":true,\"folder\":\"payments\",\"gaps\":[\"missing_report\"],\"label\":\"B\",\"requestedTests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"unknown\"}],\"runGaps\":[\"missing_report\"],\"runIssues\":[],\"scopeNotice\":[\"运行条件由操作者填写。请核实输入清单外的配置和外部状态。\",\"Conditions are operator-supplied. Verify configuration outside inputs and any external state.\"],\"toConfirm\":{},\"verifiedReport\":null},\"basis\":{\"checkedAt\":\"2026-01-11T08:10:00.000000Z\",\"checkedReport\":null,\"folders\":[{\"label\":\"A\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"debug\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 两个边界用例\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}},{\"label\":\"B\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"debug\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 两个边界用例\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}}],\"record\":{\"data\":{\"after\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"before\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"exit\":0,\"finished\":\"2026-01-10T10:50:31.000000Z\",\"id\":\"0000000000000001\",\"missing\":[],\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"debug\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 两个边界用例\",\"unknown\":[]},\"report\":{\"bytes\":303,\"cases\":{\"tests.test_refund::test_full_refund\":\"passed\",\"tests.test_refund::test_zero_is_rejected\":\"passed\"},\"name\":\"refund.xml\",\"sha256\":\"049b68f93cd8945a8d647926508150a00f3710b5b48f9d35d6e8ad5cf23ed142\",\"warnings\":[]},\"started\":\"2026-01-10T10:50:00.000000Z\",\"synthetic\":true},\"format\":\"runtrail/receipt-1\",\"sha256\":\"99d992ef75d157dc0503c8c4d7b3dcdf54a71019c6a82e3457507265d3372eb6\"}},\"demo\":true,\"version\":\"1.0.2\"}","review":{"note":"","selected":null},"sha256":"c18421264c819dcd01ec881c2bab2ed168e1f0edda6352b6036f04c4a2157252"},{"format":"runtrail/review-1","payload":"{\"assessment\":{\"action\":\"rerun_requested_tests\",\"byFolder\":[{\"action\":\"rerun_requested_tests\",\"label\":\"A\",\"next\":[\"这次所问用例当时通过。要确认这份目录，请核实条件后重测 tests.test_refund::test_zero_is_rejected。\",\"To confirm this folder, verify conditions and rerun the requested cases including tests.test_refund::test_zero_is_rejected.\"]},{\"action\":\"rerun_requested_tests\",\"label\":\"B\",\"next\":[\"这次所问用例当时通过。要确认这份目录，请核实条件后重测 tests.test_refund::test_zero_is_rejected。\",\"To confirm this folder, verify conditions and rerun the requested cases including tests.test_refund::test_zero_is_rejected.\"]}],\"during\":[],\"expectedReport\":{\"name\":\"failure.xml\",\"sha256\":\"2c3da56ee61609421c5a74cecc6a2daac39cdf149182703ad329edd0327cc9c3\"},\"failedTests\":[],\"matching\":[],\"overview\":[\"failure.xml 中的 tests.test_refund::test_zero_is_rejected 当时通过。原套件的失败在本次范围外。B 保留了当时的文件。核实条件后优先在 B 重跑。\",\"tests.test_refund::test_zero_is_rejected passed in failure.xml. The suite's failures are outside this request. Files match in B. Confirm conditions, then rerun there.\"],\"rerunOptions\":[\"B\"],\"rerunTarget\":\"B\",\"rows\":[{\"addedTests\":[],\"caseHistory\":{\"absent\":[],\"failed\":[],\"otherFailures\":[\"tests.test_refund::test_full_refund\"],\"passed\":[\"tests.test_refund::test_zero_is_rejected\"],\"skipped\":[],\"unknown\":[]},\"changes\":[{\"file\":\"src/refund.py\",\"kind\":\"changed\",\"new\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"old\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\"}],\"contextDiff\":[],\"droppedTests\":[\"tests.test_refund::test_full_refund\"],\"errors\":[\"nonzero_exit\",\"suite_warning\",\"not_all_passed\",\"command\",\"scope\",\"files\"],\"fileMatch\":false,\"folder\":\"payments\",\"gaps\":[],\"label\":\"A\",\"requestedTests\":[\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"different\"},{\"addedTests\":[],\"caseHistory\":{\"absent\":[],\"failed\":[],\"otherFailures\":[\"tests.test_refund::test_full_refund\"],\"passed\":[\"tests.test_refund::test_zero_is_rejected\"],\"skipped\":[],\"unknown\":[]},\"changes\":[],\"contextDiff\":[],\"droppedTests\":[\"tests.test_refund::test_full_refund\"],\"errors\":[\"nonzero_exit\",\"suite_warning\",\"not_all_passed\",\"command\",\"scope\"],\"fileMatch\":true,\"folder\":\"payments\",\"gaps\":[],\"label\":\"B\",\"requestedTests\":[\"tests.test_refund::test_zero_is_rejected\"],\"status\":\"different\"}],\"runGaps\":[],\"runIssues\":[\"nonzero_exit\",\"suite_warning\",\"not_all_passed\"],\"scopeNotice\":[\"运行条件由操作者填写。请核实输入清单外的配置和外部状态。\",\"Conditions are operator-supplied. Verify configuration outside inputs and any external state.\"],\"toConfirm\":{},\"verifiedReport\":{\"name\":\"failure.xml\",\"sha256\":\"2c3da56ee61609421c5a74cecc6a2daac39cdf149182703ad329edd0327cc9c3\"}},\"basis\":{\"checkedAt\":\"2026-01-11T08:10:00.000000Z\",\"checkedReport\":{\"bytes\":360,\"cases\":{\"tests.test_refund::test_full_refund\":\"failed\",\"tests.test_refund::test_zero_is_rejected\":\"passed\"},\"name\":\"failure.xml\",\"sha256\":\"2c3da56ee61609421c5a74cecc6a2daac39cdf149182703ad329edd0327cc9c3\",\"warnings\":[\"failure\",\"failures\"]},\"folders\":[{\"label\":\"A\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py::test_zero_is_rejected --junitxml=../zero.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"release\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"只核实零元退款\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"6cd1cb01ad9cdaba085f15dead0e0b45fafc3a2f2e324b02ab4659943b0b627c\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}},{\"label\":\"B\",\"name\":\"payments\",\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py::test_zero_is_rejected --junitxml=../zero.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"release\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"只核实零元退款\",\"unknown\":[]},\"problem\":null,\"snapshot\":{\"files\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"missing\":[]}}],\"record\":{\"data\":{\"after\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"before\":{\"settings.json\":\"72095396bbddeced80bc947159b3e325e1240e151fe7f30ff3d7fe209c4d3b95\",\"src/refund.py\":\"12cfe1301dde49765f236f4e844a42c2c10535ff66098a9b7d685d07b00ae017\",\"tests/test_refund.py\":\"3ac288e63632aead4948ad6079dd113e159284dafb5249b8f38eba6b99be0489\"},\"exit\":1,\"finished\":\"2026-01-10T11:10:31.000000Z\",\"id\":\"0000000000000002\",\"missing\":[],\"plan\":{\"command\":\"python -B -m pytest tests/test_refund.py --junitxml=../refund.xml\",\"context\":{\"external\":\"offline fixtures\",\"project\":\"payments\",\"runtime\":\"Python 3.12\",\"variant\":\"release\"},\"inputs\":[\"settings.json\",\"src\",\"tests\"],\"tests\":[\"tests.test_refund::test_full_refund\",\"tests.test_refund::test_zero_is_rejected\"],\"title\":\"退款 · 发布版重跑失败\",\"unknown\":[]},\"report\":{\"bytes\":360,\"cases\":{\"tests.test_refund::test_full_refund\":\"failed\",\"tests.test_refund::test_zero_is_rejected\":\"passed\"},\"name\":\"failure.xml\",\"sha256\":\"2c3da56ee61609421c5a74cecc6a2daac39cdf149182703ad329edd0327cc9c3\",\"warnings\":[\"failure\",\"failures\"]},\"started\":\"2026-01-10T11:10:00.000000Z\",\"synthetic\":true},\"format\":\"runtrail/receipt-1\",\"sha256\":\"dfbf987bde071101b816a654bd09e5082d4b0f441d573f869caae2b4ccffaf5d\"}},\"demo\":true,\"version\":\"1.0.2\"}","review":{"note":"","selected":null},"sha256":"d6fe4576e549ac612f318bd6140ecf7757267e1d04b8a7e11baab840fb03ef36"}],"scopeNotice":["运行条件由操作者填写。请核实输入清单外的配置和外部状态。","Conditions are operator-supplied. Verify configuration outside inputs and any external state."],"status":{"different":["不适用","Different"],"match":["记录内相符","Recorded inputs match"],"unknown":["证据不足","Unresolved"]},"version":"1.0.2"}</script>
+<script>'use strict';
+const $=s=>document.querySelector(s);
+const bank=JSON.parse($('#data').textContent);
+const e=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const glyph={
+ file:'M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8m-8 4h6',
+ folder:'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
+ open:'M4 19V6c0-1 1-2 2-2h5l3 3h5c1 0 2 1 2 2 M4 19l3-8h15l-3 8z',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v6l3 1',
+ docs:'M8 4h8v4H8z M8 6H5v15h14V6h-3 M9 12h6m-6 4h4',
+ download:'M4 16v4h16v-4 M12 3v12l-5-5m5 5 5-5',
+ match:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6',
+ different:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8.5 10h7m-7 4h7M14 7l-4 10',
+ unknown:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2 M12 17h.01',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 11v5 M12 7.1v.1',
+ records:'M3 7l9-4 9 4-9 4z M3 12l9 4 9-4 M3 17l9 4 9-4',
+};
+const icon=k=>`<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="${glyph[k]}"/></svg>`;
+let en=false, docs=bank.records.slice(),current=0,data,basis,assessment,run,dirty=false;
+const t=(zh,eng)=>en?eng:zh;
+const msg=k=>bank.messages[k]?.[+en]||k;
+const status=k=>bank.status[k]?.[+en]||k;
+const action=k=>bank.actions[k]?.[+en]||k;
+const overall=()=>assessment.overview?.[+en]||action(assessment.action);
+const notice=()=>bank.scopeNotice[+en];
+const byFolder=label=>assessment.byFolder?.find(v=>v.label===label);
+const snapshotVersion=()=>data.version||'1.0.0';
+const historical=()=>snapshotVersion()!==bank.version;
+const verified=()=>historical()?!!(basis.checkedReport&&run&&basis.checkedReport.sha256===run.report.sha256&&
+  !assessment.runIssues.includes('report_metadata')):!!assessment.verifiedReport;
+const historyEntries=row=>row.caseHistory?Object.entries(bank.caseLabels).flatMap(([key,title])=>
+  row.caseHistory[key].map(name=>[title[+en],name])):[];
+const noHistory=()=>t('无法核实历史用例结果','Historical case results unverified');
+function historyDetails(row){
+  if(historical())return '';
+  if(!row.caseHistory)return p(noHistory());
+  return h3(t('今天问的用例 · 原报告','Requested cases · original XML')+' '+assessment.verifiedReport.name)+
+    historyEntries(row).map(([title,name])=>fact(title,name,true)).join('');
+}
+function compactHistory(row){
+  if(historical())return '';
+  if(!row.caseHistory)return p(noHistory());
+  const summary=Object.entries(bank.caseLabels).filter(([k])=>row.caseHistory[k].length)
+     .map(([k,title])=>title[+en]+' '+row.caseHistory[k].length).join(' · ');
+  return '<p class="subline">'+e(summary)+'</p>';
+}
+const ts=s=>String(s).slice(0,16).replace('T',' ')+' UTC';
+const btn=(id,name,ico='',kind='')=>`<button id="${id}" class="${kind}">${ico?icon(ico):''}${name}</button>`;
+const fileName=s=>`<code>${e(s)}</code>`;
+const fact=(k,v,code=false)=>`<div class="fact"><span>${e(k)}</span>${code?fileName(v):'<span>'+e(v)+'</span>'}</div>`;
+const facts=obj=>Object.entries(obj).map(([k,v])=>fact(k,v,true)).join('');
+const h3=s=>'<h3>'+e(s)+'</h3>';
+const p=s=>'<p>'+e(s)+'</p>';
+const record=()=>docs[current];
+const review=()=>record().review;
+function problem(message=''){
+  $('#problem').textContent=message;$('#problem').hidden=!message;
+}
+function modal(title,content){
+  $('#dt').textContent=title;$('#content').innerHTML=content;
+  $('#dialog').showModal();$('#dialog').scrollTop=0;$('#close').focus();
+}
+$('#close').onclick=()=>$('#dialog').close();
+const reportState=()=>!run?t('没有测试记录','No receipt'):!basis.checkedReport?t('缺原报告','Original missing'):
+  verified()?t('原报告指纹相符','Report hash matches'):t('报告不符','Different report');
+function reportDetail(){
+  if(!run)return how();
+  const cases=verified()?Object.entries(run.report.cases):[];
+  modal(t('测试时留下的记录','Recorded evidence'),
+    h3(run.plan.title)+fact(t('开始','Started'),ts(run.started))+fact(t('结束','Ended'),ts(run.finished))+
+    fact(t('运行编号','Run ID'),run.id,true)+fact(t('退出码 · 调用者提供','Reported exit code'),run.exit,true)+
+    fact(t('命令记录 · 不会执行','Recorded command · inert'),run.plan.command,true)+
+    (verified()?h3(t('原套件全部用例','All cases in the original suite'))+
+      cases.map(([k,v])=>fact(v,k,true)).join('')+
+      (!cases.length?p(t('报告里没有用例。','The report contains no test cases.')):'')+
+      (run.report.warnings.length?p(run.report.warnings.join(', ')):''):p(noHistory()))+
+    h3(reportState())+fact(t('原报告','JUnit XML'),run.report.name,true)+fact('SHA-256',run.report.sha256,true)+
+    (basis.checkedReport?fact(t('核对的报告','Checked XML'),basis.checkedReport.name,true)+fact('SHA-256',basis.checkedReport.sha256,true):'')+
+    fact(t('测试记录指纹','Receipt SHA-256'),basis.record.sha256,true)+
+    h3(t('约定范围','Declared inputs'))+p(run.plan.inputs.join(' · '))+p(notice())+facts(run.plan.context)+
+    (run.plan.unknown.length?p(t('未核实 · ','Unresolved · ')+run.plan.unknown.join(', ')):'')+
+    (assessment.during.length?h3(t('测试前后的差异','During the run'))+assessment.during.map(v=>fact(v.kind,v.file,true)).join(''):'')+
+    p(t('只核对了测试前和结束后两个时点。中途改动又还原、未列入的依赖与外部服务无法从记录中确认。','Only the two endpoints were observed. Transient changes and undeclared dependencies or services are unknown.')));
+}
+function how(){
+  modal(t('用自己的目录','Check your own folders'),
+    h3(t('手里只有聊天记录？','Only a chat message?'))+
+    p(t('先找原始测试报告和当时的输入记录。只有报告或今天的文件，无法补回过去的文件指纹。可以从下一次测试开始留证。','Find the original XML and receipt. A report alone cannot recover historical file hashes. You can start capturing with your next run.'))+
+    h3(t('已有 RunTrail 记录','With a RunTrail receipt'))+
+    p(t('在工具目录运行下面的命令。将名称换成你的文件和目录。输出文件放在待核目录外。','Run in the tool directory. Replace names with your own paths and write outside the workspaces.'))+
+    '<pre>python -B runtrail.py check --record test.run.json --report results.xml --plan now.json --at A left/payments --at B right/payments --out today.html</pre>'+
+    p(t('打开 today.html，选定下一步并下载核对单。这里的「打开核对单」也能重开下载的 JSON 文件。','Open today.html and download a review after choosing a next step. Use Open review to reopen that JSON.'))+
+    h3(t('第一次留记录','First capture'))+p(bank.capture[+en])+p(notice())+
+    p(t('复制 examples/refund.plan.json，换成这次的命令、确切用例、相对文件范围和运行条件。先用 begin，再自行运行可信测试，最后用 seal 读新产生的 JUnit XML。完整命令见 README。','Adapt examples/refund.plan.json to your command, exact cases, paths and runtime. Use begin, run your trusted tests yourself, then seal the fresh JUnit XML. See README for exact commands.'))+
+    p(t('记录只含文件指纹，不含源码。路径名、用例、命令和备注也可能敏感，分享前请检查。','Source bytes stay out of the review. Paths, cases, commands and notes may be sensitive. Inspect before sharing.')));
+}
+function detail(i){
+  const r=assessment.rows[i],f=basis.folders[i],request=f.plan;
+  const messages=[...r.errors,...r.gaps].filter(k=>verified()||!['nonzero_exit','suite_warning','not_all_passed'].includes(k))
+    .map(k=>p(msg(k))).join('');
+  const change=r.changes.map(v=>h3(v.file)+fact(t('测试时','Recorded'),v.old||'—',true)+fact(t('这份目录','Observed'),v.new||'—',true)).join('');
+  const both=(name,x,y)=>fact(name,(x||'—')+' → '+(y||'—'),true);
+  modal(r.label+' · '+r.folder,
+    historyDetails(r)+h3(t('今天能否沿用 · ','Reuse today · ')+status(r.status))+(messages||p(t('当时记录的文件、用例和声明条件均相符。没有验证历史运行目录或未声明的状态。','Recorded files, cases and declared conditions match. The historical location and other state are unknown.')))+
+    (f.detail?p(f.detail):'')+(f.snapshot?.missing?.length?p(f.snapshot.missing.join(', ')):'')+
+    (r.contextDiff.length?h3(t('运行条件变化','Context changes'))+r.contextDiff.map(v=>both(v.name,v.was,v.now)).join(''):'')+
+    (request?.unknown.length?p(t('仍需确认 · ','Unresolved · ')+request.unknown.join(', ')):'')+
+    (r.errors.includes('command')?h3(t('要执行的测试变了','Command changed'))+both(t('命令记录','Command'),run.plan.command,request.command):'')+
+    (historical()&&r.addedTests.length?h3(t('还要补测','New tests requested'))+r.addedTests.map(v=>p(v)).join(''):'')+
+    (historical()&&r.droppedTests.length?h3(t('本次未要求','No longer requested'))+r.droppedTests.map(v=>p(v)).join(''):'')+
+    (r.errors.includes('input_scope')?h3(t('范围不同，不能逐一认定增删','Scope changed. File additions and deletions are not inferred.'))+
+    both(t('文件范围','Input scope'),run.plan.inputs.join(' · '),request.inputs.join(' · ')):'')+
+    change+(request?h3(t('当前声明','Current request'))+facts(request.context)+fact(t('用例','Cases'),request.tests.join(' · '),true):'')+
+    (f.snapshot?h3(t('目录文件 · SHA-256','Observed files · SHA-256'))+facts(f.snapshot.files):''));
+}
+function showFile(name){
+  const entry=f=>f.snapshot===null?t('未读取','Not read'):f.snapshot.files[name]||t('未收录','Unlisted');
+  modal(name,p(t('同一路径的 SHA-256 内容指纹。不同说明字节不一致。没有留存源码时无法还原原行。','SHA-256 of the bytes at this path. A mismatch cannot reconstruct the original line.'))+
+    fact(t('测试前','Before'),run?.before[name]||'—',true)+fact(t('测试后','After'),run?.after[name]||'—',true)+
+    basis.folders.map(f=>fact(f.label,entry(f),true)).join(''));
+}
+function hero(){
+  const names=assessment.matching.map(e).join(' · '), rows=assessment.rows;
+  const first=rows.find(r=>r.changes.length), unknown=assessment.runGaps;
+  let title,desc=action(assessment.action);
+  if(assessment.action==='review_requests'){
+    title=t('按目录分别查看所问用例','Check each folder’s request');
+  }else if(names){
+    title=en?`<strong>${names}</strong> ${assessment.matching.length===1?'matches':'match'} the recorded conditions`:
+      `<strong>${names}</strong> ${assessment.matching.length===1?'与测试记录相符':'都与测试记录相符'}`;
+    if(first)desc=en?`${e(first.label)} differs at ${fileName(first.changes[0].file)}. Review the original report before continuing.`:
+      `${e(first.label)} 的 ${fileName(first.changes[0].file)} 与记录不同。先核对原报告，再决定在哪份继续。`;
+  }else if(unknown.includes('missing_receipt')){
+    title=t('没有测试时的文件记录','No test-time file record');
+  }else if(assessment.runIssues.includes('wrong_report')||assessment.runIssues.includes('report_metadata')){
+    title=t('这份报告与测试记录对不上','This report differs from the receipt');
+  }else if(assessment.action==='inspect_failures'){
+    title=t('原报告里有失败用例','The original report contains failures');
+  }else if(unknown.includes('missing_report')){
+    title=t('缺少原始测试报告','The original report is missing');
+    const f=rows.find(r=>r.fileMatch);
+    if(f)desc=en?`${e(f.label)} has matching files. Supply the original JUnit XML to check the result.`:
+      `${e(f.label)} 的文件相符。还需要原始 JUnit 报告，才能核对那次结果。`;
+  }else if(assessment.action==='complete_evidence'&&Object.keys(assessment.toConfirm||{}).length){
+    title=t('还缺核对所需的条件','Check the missing evidence');
+  }else if(rows.every(r=>r.caseHistory&&r.caseHistory.passed.length===r.requestedTests.length&&r.caseHistory.otherFailures.length)){
+    title=t('所问用例当时通过，原套件有其他失败','Requested cases passed. Other cases failed.');
+  }else if(rows.some(r=>r.caseHistory?.absent.length)){
+    title=t('原报告缺少这次要查的用例','Some requested cases are absent');
+  }else if(rows.some(r=>r.caseHistory?.skipped.length||r.caseHistory?.unknown.length)){
+    title=t('部分用例跳过或结果不明','Some cases were skipped or unresolved');
+  }else if(rows.every(r=>r.errors.includes('scope'))){
+    title=t('这次要查的用例范围变了','The requested test scope changed');
+    desc=t('文件相同也不能补齐新用例。展开目录详情，查看要补测的内容。','Even matching files cannot cover a new request. Open folder details to see the additional tests.');
+  }else if(assessment.rerunOptions?.length){
+    title=t('这次需要按新条件重测','The new conditions require a rerun');
+  }else if(assessment.runIssues.length||assessment.runGaps.length){
+    title=t('这条记录不足以沿用','Do not carry this result forward');
+    desc=e(msg([...assessment.runIssues,...assessment.runGaps][0]))+' · '+desc;
+  }else title=rows.every(r=>r.status==='different')?t('没有符合要求的目录','No folder matches the request'):t('先补齐证据，再选目录','More evidence is needed');
+  if(assessment.overview&&(!names||assessment.action==='review_requests'||rows.some(r=>r.fileMatch&&r.contextDiff.length)))desc=e(overall());
+  $('#result').innerHTML=`<h1>${title}</h1><p>${desc}</p>`;
+}
+
+function fileMatrix(){
+  if(!run)return '';
+  const list=basis.folders.filter(f=>f.snapshot&&f.plan&&JSON.stringify(f.plan.inputs)===JSON.stringify(run.plan.inputs));
+  if(!list.length)return '';
+  const all=Array.from(new Set([...assessment.rows.flatMap(r=>r.changes.map(v=>v.file)),...Object.keys(run.before)]));
+  const names=all.slice(0,5),use=list.slice(0,2);
+  let table='';
+  if(use.length===2){
+    function cell(name,f){
+      const h=f.snapshot.files[name],same=h===run.before[name];
+      return `<span class="digest ${same?'match':'different'}" data-short="${e(f.label)} ">${icon(same?'match':'different')}${h?e(h.slice(0,9)):t('缺失','absent')}</span>`;
+    }
+    table=`<div class="file title"><span>${t('相对路径','Path')}</span>${use.map(f=>'<span>'+e(f.label)+'</span>').join('')}</div>`+
+    names.map((name,i)=>{
+      const highlight=use.some(f=>f.snapshot.files[name]!==run.before[name]);
+      return `<button class="file ${highlight?'warnrow':''}" data-file="${i}"><code class="path">${e(name)}</code>${use.map(f=>cell(name,f)).join('')}</button>`;
+    }).join('');
+  }else table=names.map((name,i)=>`<button class="split" data-file="${i}">${fileName(name)}<span class="digest">${e((use[0].snapshot.files[name]||'—').slice(0,12))}</span></button>`).join('');
+  return `<div class="pad">
+    <div class="row"><h2>${t('与测试时的文件对照','Compared to the original files')}</h2><span class="meta">SHA-256</span></div>
+    <div class="fileRows">${table}</div>
+    <p class="byline">${all.length>5||list.length>2?t('节选。目录详情里有完整记录。','Excerpt. Full list in folder details.'):t('点文件名看完整指纹。这里只留了摘要，无法还原代码。','Choose a path to view full hashes. No code was retained.')}</p>
+    </div>`;
+}
+function work(){
+  const cases=run&&verified()?Object.values(run.report.cases):[];
+  const info=run?[ts(run.finished),run.plan.context.variant, verified()?t('原套件通过 ','Original suite passes ')+cases.filter(v=>v==='passed').length+'/'+cases.length:null,assessment.verifiedReport?.name,reportState()].filter(Boolean).join(' · '):t('未提供测试时记录','No run record');
+  const rows=assessment.rows.map((r,i)=>{
+    const count=basis.folders[i].snapshot;
+    let note=r.changes.length?e(r.changes[0].file)+(r.changes.length>1?t(' 等 ',' + ')+(r.changes.length-1):''):e(msg([...r.errors,...r.gaps][0])||t('用例、文件和声明条件相符','Cases, files and declared conditions agree'));
+    if(!historical()&&!r.changes.length)note=e(msg([...r.errors,...r.gaps].find(k=>!['nonzero_exit','suite_warning','not_all_passed'].includes(k)))||
+      (r.status==='match'?t('所列文件与条件相符','Recorded inputs and conditions match'):t('原套件未确认全过','Full suite pass unconfirmed')));
+    if(r.fileMatch&&r.status!=='match')note=t('文件相同 · ','Files match · ')+note;
+    if(r.changes.length&&r.gaps.length)note+=' · '+e(msg(r.gaps[0]));
+    return `<div class="folder">
+      <div class="fname">${icon('folder')}<div>${e(r.label)} <small>${e(r.folder)}${count?' · '+Object.keys(count.files).length+t(' 个文件',' files'):''}</small></div></div>
+      <div class="statusInfo"><div class="status ${r.status}">${icon(r.status)}${status(r.status)}</div><p class="subline">${note}</p>${compactHistory(r)}</div>
+      <button class="link" data-detail="${i}" aria-label="${e(r.label)} ${t('详情','details')}">${t('查看详情','Details')}</button></div>`;
+  }).join('');
+  $('#work').innerHTML=`<div class="pad row basis">
+    <div class="group"><div class="stamp">${icon('docs')}</div>
+     <div><h2>${e(run?.plan.title||t('缺少测试记录','No receipt'))}</h2><p class="byline">${e(info)}</p></div>
+    </div>${btn('proof',t('查看记录','Evidence'),'','link')}</div>
+    <div class="pad"><div class="row"><h2>${t('今天能否沿用','Can this copy use the result?')}</h2><span class="meta">${t('只读快照','Read-only snapshot')}</span></div><div class="folders">${rows}</div><p class="byline">${e(notice())}</p></div>
+    ${fileMatrix()}`;
+  $('#proof').onclick=reportDetail;
+  document.querySelectorAll('[data-detail]').forEach(k=>k.onclick=()=>detail(+k.dataset.detail));
+  const all=Array.from(new Set([...assessment.rows.flatMap(r=>r.changes.map(v=>v.file)),...Object.keys(run?.before||{})]));
+  document.querySelectorAll('[data-file]').forEach(k=>k.onclick=()=>showFile(all[+k.dataset.file]));
+}
+function nextStep(){
+  const selected=review().selected;
+  if(selected===null)return t('可暂不选目录，将缺项和疑问一起交给下一位。','You can leave the choice open and pass on the gaps.');
+  const step=byFolder(selected);
+  if(step)return step.next[+en];
+  const r=assessment.rows.find(k=>k.label===selected);
+  if(r.status==='match')return t('先查原报告。只在所列用例与条件内参考这次记录。','Read the original report. Use this snapshot only within the listed scope.');
+  if(r.status==='different')return t('这份不能沿用原结果。请先核对差异，再按当前要求重跑。','This folder differs. Check the differences and rerun the requested tests.');
+  return action(assessment.action);
+}
+function shortAction(row){
+  const kind=byFolder(row.label)?.action;
+  if(kind==='recover_report')return t('先找原报告','Find report');
+  if(kind==='recover_receipt')return t('先找记录','Find receipt');
+  if(kind==='inspect_failures')return t('先查失败用例','Inspect failures');
+  if(kind==='complete_evidence'||row.status==='unknown')return t('需补证据','Check evidence');
+  return row.status==='match'?t('先看原报告','Inspect report'):t('核对后重跑','Rerun after review');
+}
+function refreshChoice(){
+  const sel=review().selected,notMatch=sel!==null&&!assessment.matching.includes(sel);
+  $('#next').textContent=nextStep();$('#next').className=notMatch?'alert':'';
+  $('#clear').hidden=sel===null;$('#noteCount').textContent=review().note.length+' / 1000';
+}
+function panel(){
+  const r=review();
+  $('#review').innerHTML=`<div class="choiceHead"><h2>${t('接下来在哪份继续？','Where will you continue?')}</h2>
+    ${btn('clear',t('清除','Clear'),'','link')}</div>
+    <p class="byline">${t('只记录你的决定，不切换目录。','Record your choice without switching folders.')}</p>
+    <div class="options" role="radiogroup" aria-label="${t('接手目录','Folder choice')}">
+    ${assessment.rows.map((v,i)=>`<label class="option"><input type="radio" name="choose" value="${i}" ${v.label===r.selected?'checked':''}>
+      <span><b>${e(v.label)} · ${e(v.folder)}</b><small class="${v.status}">${shortAction(v)}</small></span></label>`).join('')}</div>
+    <p id="next" aria-live="polite"></p>
+    <label class="meta" for="note">${t('交接备注','Handover note')}<span id="noteCount"></span></label>
+    <textarea id="note" rows="3" maxlength="1000" placeholder="${t('还有什么要确认？','What still needs checking?')}"></textarea>
+    ${btn('export',t('保存核对单','Save review'),'download','primary ts-button')}
+    ${btn('handoff',t('导出交接说明','Export handover'),'file','export')}
+    <p class="footnote" id="feedback" role="status">${t('JSON 可重开。交接说明为 Markdown，含文件名和备注。','JSON reopens here. Markdown includes file names and notes.')}</p>`;
+  $('#note').value=r.note;refreshChoice();
+  document.querySelectorAll('[name=choose]').forEach(k=>k.onchange=()=>{
+    r.selected=assessment.rows[+k.value].label;dirty=true;refreshChoice();
+  });
+  $('#clear').onclick=()=>{
+    r.selected=null;dirty=true;panel();document.querySelector('[name=choose]').focus();
+  };
+  $('#note').oninput=()=>{r.note=$('#note').value;dirty=true;refreshChoice()};
+  $('#export').onclick=()=>download(false);$('#handoff').onclick=()=>download(true);
+}
+function plainMarkdown(){
+  const heading=t('测试交接说明','Test handover');
+  const lines=[data.demo?t('合成示例','Synthetic example'):'',t('核对快照','Checked')+' · '+basis.checkedAt,
+    'RunTrail '+snapshotVersion()+(historical()?t(' · 旧版建议',' · Original advice'):''),
+    t('整体建议','Overall')+' · '+overall(),
+    t('人工选择','Operator choice')+' · '+(review().selected||t('尚未选择','Unassigned')),
+    (review().selected?review().selected+' · ':'')+nextStep(),
+    t('人工备注','Note')+' · '+(review().note||'—'),''];
+  if(run)lines.push(run.plan.title,'Run '+run.id+' · '+run.finished,
+    'JUnit '+run.report.name+' · SHA-256 '+run.report.sha256,reportState(),
+    'Receipt SHA-256 '+basis.record.sha256,'Exit '+run.exit,
+    ...(historical()&&verified()?[t('原套件用例','Original suite'),...Object.entries(run.report.cases).map(([k,v])=>k+' · '+v)]:
+      assessment.verifiedReport?[t('用例出处 · ','Case evidence · ')+assessment.verifiedReport.name]:[noHistory()]),
+    t('当时的输入','Inputs')+' · '+run.plan.inputs.join(', '),
+    t('操作者声明的条件','Operator-supplied conditions')+' · '+JSON.stringify(run.plan.context),
+    ...run.plan.unknown.map(v=>t('未核实 · ','Unresolved · ')+v),'');
+  if(basis.checkedReport&&basis.checkedReport.sha256!==run?.report.sha256)
+    lines.push(t('收到的报告','Supplied XML')+' · '+basis.checkedReport.name+' · SHA-256 '+basis.checkedReport.sha256,'');
+  for(const [i,r] of assessment.rows.entries()){
+    lines.push(r.label+' / '+r.folder+' · '+status(r.status));
+    if(!historical()){
+      for(const [title,name] of historyEntries(r))lines.push('  '+title+' · '+name);
+      if(assessment.action==='review_requests')lines.push('  '+t('下一步 · ','Next · ')+byFolder(r.label).next[+en]);
+    }
+    for(const k of [...r.errors,...r.gaps]){
+      if(!historical()&&['nonzero_exit','not_all_passed','suite_warning'].includes(k))continue;
+      lines.push('  '+msg(k));
+    }
+    for(const c of r.changes)lines.push('  '+c.kind+' '+c.file+' '+(c.old||'—')+' → '+(c.new||'—'));
+    for(const c of r.contextDiff)lines.push('  '+c.name+' '+(c.was||'—')+' → '+(c.now||'—'));
+    if(historical()){
+      for(const v of r.addedTests)lines.push('  + '+v);
+      for(const v of r.droppedTests)lines.push('  - '+v);
+    }
+    if(basis.folders[i].plan?.unknown.length)lines.push('  ? '+basis.folders[i].plan.unknown.join(', '));
+    lines.push('');
+  }
+  lines.push(notice(),t('快照不跟踪后续改动。未执行测试。','Snapshot only. Tests not run by this tool.'),'SHA-256 '+record().sha256);
+  return '# '+heading+'\n\n'+lines.join('\n').replace(/\r\n?/g,'\n').split('\n').map(s=>'    '+s).join('\n')+'\n';
+}
+function download(markdown){
+  const blob=new Blob([markdown?plainMarkdown():JSON.stringify(record(),null,2)+'\n'],
+    {type:markdown?'text/markdown;charset=utf-8':'application/json'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='runtrail-'+record().sha256.slice(0,10)+(markdown?'.md':'.review.json');
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),25000);
+  if(!markdown)dirty=false;
+  $('#feedback').textContent=t('请在下载列表中确认 ','Check your downloads for ')+link.download;
+}
+
+function draw(){
+  data=JSON.parse(record().payload);basis=data.basis;assessment=data.assessment;run=basis.record?.data;
+  document.documentElement.lang=en?'en':'zh-CN';
+  document.title=t('验在哪 · 核对测试','RunTrail · Check a run');
+  $('#brandText').textContent=t('验在哪','Test records');
+  $('#top').innerHTML=btn('lang',t('EN','中文'),'','soft')+
+    btn('how','<span class="hideMobile">'+t('用自己的目录','Use my folders')+'</span>','info','soft')+
+    btn('import',t('打开核对单','Open review'),'open');
+  $('#how').setAttribute('aria-label',t('用自己的目录','Use my folders'));
+  $('#how').onclick=how;$('#lang').onclick=()=>{en=!en;draw();$('#lang').focus()};
+  $('#close').setAttribute('aria-label',t('关闭','Close'));
+  $('#import').onclick=()=>$('#pick').click();
+  const labels=[t('退款调试版','Refund'),t('改问发布版','Release'),t('缺原报告','No XML'),t('只问零元','One case')];
+  $('#switches').innerHTML=`<span class="meta">${icon('records')}${data.demo?t('合成示例','Synthetic cases'):t('已存核对单','Saved review')}</span>`+
+    (docs.length>1?`<div class="seg">${docs.map((_,i)=>`<button data-case="${i}" aria-pressed="${current===i}">${labels[i]}</button>`).join('')}</div>`:
+      bank.records.length>1?btn('reset',t('回到示例','Examples'),'','link'):'')+
+    `<span class="meta time">${icon('clock')}${t('快照','Snapshot')} · ${e(ts(basis.checkedAt))}</span>`;
+  if($('#reset'))$('#reset').onclick=()=>{if(leave()){docs=bank.records.slice();current=0;dirty=false;problem();draw()}};
+  document.querySelectorAll('[data-case]').forEach(el=>el.onclick=()=>{
+    current=+el.dataset.case;problem();draw();document.querySelector('[data-case="'+current+'"]').focus();
+  });
+  hero();work();panel();
+  $('#foot').innerHTML='<span>'+t('核对范围只含指定文件与声明条件。重开显示保存时的结果，目录有新改动请重新核对。','Only declared files and conditions were checked. Reopen shows a snapshot. Check again after changes.')+
+    '</span><span>'+t('本地处理','Local only')+' · RunTrail '+e(bank.version)+(historical()?t(' · 保留 '+e(snapshotVersion())+' 原建议',' · Original '+e(snapshotVersion())+' advice'):'')+'</span>';
+}
+function leave(){
+  return !dirty||confirm(t('备注或选择尚未下载，确定离开？','Continue without saving your review?'));
+}
+// Rebuild the per-case partition when reopening JSON, including a missing or mismatched XML.
+function checkHistory(b,a,fail){
+  const xml=b.checkedReport,prior=b.record?.data?.report;
+  const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const ok=!!(xml&&prior&&['sha256','cases','warnings','bytes'].every(k=>equal(prior[k],xml[k])));
+  if(ok?(!a.verifiedReport||a.verifiedReport.name!==xml.name||a.verifiedReport.sha256!==xml.sha256):a.verifiedReport!==null)fail();
+  for(const [i,r] of a.rows.entries()){
+    const tests=b.folders[i].plan?.tests||[];
+    if(!equal(tests,r.requestedTests))fail();
+    if(!ok||!tests.length){
+      if(r.caseHistory!==null)fail();
+      continue;
+    }
+    const requested=new Set(tests);
+    for(const key of Object.keys(bank.caseLabels)){
+      const names=key==='otherFailures'?Object.keys(xml.cases).filter(n=>!requested.has(n)&&xml.cases[n]==='failed'):
+        tests.filter(n=>(Object.hasOwn(xml.cases,n)?xml.cases[n]:'absent')===key);
+      if(!Array.isArray(r.caseHistory[key])||!equal(names.sort(),[...r.caseHistory[key]].sort()))fail();
+    }
+  }
+}
+async function validate(doc){
+  const fail=()=>{throw Error('invalid')};
+  if(doc?.format!=='runtrail/review-1'||typeof doc.payload!=='string'||typeof doc.sha256!=='string')fail();
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(doc.payload)));
+  if(Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==doc.sha256)fail();
+  const {basis:b,assessment:a,version}=JSON.parse(doc.payload);
+  if(version!==undefined){
+    if(!['1.0.1',bank.version].includes(version)||!Array.isArray(a.overview)||a.overview.length!==2||
+       !Array.isArray(a.byFolder)||a.byFolder.length!==a.rows.length||
+       !a.byFolder.every((s,i)=>s.label===a.rows[i].label&&Object.hasOwn(bank.actions,s.action)&&
+          Array.isArray(s.next)&&s.next.length===2))fail();
+  }
+  if(!Array.isArray(a.rows)||!a.rows.length||a.rows.length>8||a.rows.length!==b.folders.length)fail();
+  for(const [i,r] of a.rows.entries()){
+    if(!['match','different','unknown'].includes(r.status)||!Array.isArray(r.changes)||typeof r.label!=='string'||
+       r.label!==b.folders[i].label||r.folder!==b.folders[i].name||![...r.errors,...r.gaps].every(k=>Object.hasOwn(bank.messages,k)))fail();
+    if(r.status!==(r.errors.length?'different':r.gaps.length?'unknown':'match'))fail();
+    if(r.status==='match'&&(!b.checkedReport||b.checkedReport.sha256!==b.record?.data?.report?.sha256||!b.folders[i].snapshot))fail();
+  }
+  if(version===bank.version)checkHistory(b,a,fail);
+  if(JSON.stringify(a.matching)!==JSON.stringify(a.rows.filter(r=>r.status==='match').map(r=>r.label)))fail();
+  if(!Object.hasOwn(bank.actions,a.action)||typeof doc.review.note!=='string'||doc.review.note.length>1000||
+     !(doc.review.selected===null||a.rows.some(r=>r.label===doc.review.selected)))fail();
+}
+$('#pick').onchange=async ev=>{
+  const file=ev.target.files[0];ev.target.value='';
+  if(!file||!leave())return;
+  const previous=docs, pos=current, wasDirty=dirty;
+  try{
+    if(file.size>24*1024*1024)throw Error('size');
+    const doc=JSON.parse(await file.text());await validate(doc);
+    docs=[doc];current=0;dirty=false;draw();problem();$('#result').focus();
+  }catch(err){
+    docs=previous;current=pos;dirty=wasDirty;draw();
+    problem(t('未替换核对单。请打开保存的核对单 JSON，勿选测试报告或普通记录。可用命令行 open 复核文件。','Review unchanged. Open the original review JSON, not a receipt or XML. Use the open command to verify it.'));
+  }
+};
+window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue=true}});
+(async()=>{
+  try{
+    await Promise.all(docs.map(validate));draw();window.__ready=true;
+  }catch(error){
+    problem(t('未能校验快照，请用新版 Chrome 或 Edge 打开原始文件。','Cannot verify this snapshot. Use current Chrome or Edge and the original file.'));
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.env*
+.venv/
+*.review.json
+*.review.html
+private/
+*.start.json
+*.run.json
+*.xml
+*.plan.json
+runtrail-*.md
+
+# Only the shipped fictional inputs are tracked by default.
+!/examples/bad.xml
+!/examples/failed.run.json
+!/examples/failure.xml
+!/examples/refund.plan.json
+!/examples/refund.run.json
+!/examples/refund.xml
+!/examples/release.plan.json
+!/examples/revert.run.json
+!/examples/zero.plan.json

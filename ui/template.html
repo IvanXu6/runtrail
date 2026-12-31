@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>验在哪 · RunTrail</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="#result" aria-label="RunTrail">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2454d5"/><path d="M9 25h4c3 0 4-2 4-4V13c0-2 1-3 3-3h2M9 11h2c4 0 6 4 6 8M21 21l3 3 5-7" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="11" r="2.4" fill="#fff"/><circle cx="9" cy="25" r="2.4" fill="#fff"/></svg>
+    <span>RunTrail</span><small id="brandText">验在哪</small>
+  </a>
+  <div class="actions" id="top"></div>
+</div></header>
+<main class="wrap">
+  <section id="switches" aria-label="Records"></section>
+  <div id="problem" role="alert" hidden></div>
+  <section id="result" tabindex="-1" aria-live="polite"></section>
+  <div class="board">
+    <section id="work"></section>
+    <aside id="review"></aside>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<input id="pick" type="file" accept=".json,application/json" hidden>
+<dialog id="dialog" aria-labelledby="dt"><div class="dhead"><h2 id="dt"></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div></dialog>
+<noscript>Enable JavaScript to read this offline snapshot, or use the RunTrail open command.</noscript>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@JS@@</script>
+</body></html>

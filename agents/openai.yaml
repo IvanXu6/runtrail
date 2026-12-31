@@ -1,0 +1,4 @@
+interface:
+  display_name: "RunTrail"
+  short_description: "Check which workspace matches a past test run"
+  default_prompt: "Use $runtrail to compare this test receipt and its JUnit report with the two local folders, then show what to check next."

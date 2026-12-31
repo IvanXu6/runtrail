@@ -1,0 +1,21 @@
+{
+  "title": "支付全套 · 发布版",
+  "command": "python -B -m pytest tests --junitxml=../payments.xml",
+  "tests": [
+    "tests.test_refund::test_full_refund",
+    "tests.test_refund::test_zero_is_rejected",
+    "tests.test_capture::test_small_charge"
+  ],
+  "inputs": [
+    "src",
+    "tests",
+    "settings.json"
+  ],
+  "context": {
+    "project": "payments",
+    "variant": "release",
+    "runtime": "Python 3.12",
+    "external": "offline fixtures"
+  },
+  "unknown": []
+}

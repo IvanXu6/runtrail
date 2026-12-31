@@ -1,0 +1,20 @@
+{
+  "title": "退款 · 两个边界用例",
+  "command": "python -B -m pytest tests/test_refund.py --junitxml=../refund.xml",
+  "tests": [
+    "tests.test_refund::test_full_refund",
+    "tests.test_refund::test_zero_is_rejected"
+  ],
+  "inputs": [
+    "src",
+    "tests",
+    "settings.json"
+  ],
+  "context": {
+    "project": "payments",
+    "variant": "debug",
+    "runtime": "Python 3.12",
+    "external": "offline fixtures"
+  },
+  "unknown": []
+}
